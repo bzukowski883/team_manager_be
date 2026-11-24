@@ -4,6 +4,8 @@ import * as Services from "./services/index.js"
 import * as Repositories from "./repositories/index.js"
 import testRouter from "./routes/test.js";
 import express from "express";
+import http from "http"
+import WSService from "./services/WebSocketService.js"
 import mongoose from "mongoose";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -11,6 +13,8 @@ import dotenv from "dotenv";
 dotenv.config();
 
 const app = express();
+const server = http.createServer(app);
+const wsService = new WSService(server);
 
 // Connect to MongoDB
 await mongoose
@@ -49,9 +53,6 @@ app.use(express.json());
 // Start the server
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
+server.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
-
-// Connect to routes with Express
-app.use("/auth", authRoutes);
