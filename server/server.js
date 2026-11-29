@@ -2,7 +2,6 @@ import calendarRouter from "./routes/calendar.js";
 import * as Controllers from "./controllers/index.js"
 import * as Services from "./services/index.js"
 import * as Repositories from "./repositories/index.js"
-import testRouter from "./routes/test.js";
 import express from "express";
 import http from "http"
 import WSService from "./services/WebSocketService.js"
@@ -44,7 +43,6 @@ const CalendarCont = new Controllers.CalendarController(CalendarServ)
 
 //Routes
 app.use("/calendar", calendarRouter(CalendarCont));
-app.use("/api", testRouter)
 
 // Middleware
 app.use(cors());
