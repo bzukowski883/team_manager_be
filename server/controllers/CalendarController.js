@@ -9,6 +9,7 @@ export default class CalendarController{
             const data = await this.CalendarService.getExampleThree();
             res.json(data);
         }catch(err){
+            console.log(err);
             res.status(500).json({
                 error: err.message
             });
@@ -30,6 +31,21 @@ export default class CalendarController{
             res.status(200).json(event);
         } catch (error) {
             next(error);
+        }
+    }
+
+    createEvent = async (req, res) => {
+        try {
+            console.log(`entire req: ${req}`)
+            console.log(`req I use: ${req.body}`)
+            const event = req.body
+            const confirmation = await this.CalendarService.createEvent(event)
+            res.status(200).json(confirmation)
+        } catch (err) {
+            console.log(err);
+            res.status(500).json({
+                error: err.message
+            });
         }
     }
 }
