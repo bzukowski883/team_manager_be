@@ -13,6 +13,7 @@ export default class CalendarRepository extends MongoRepository{
             .sort({ startTime: 1 })
             .toArray();
     }
+    
     async findById(id) {
         const { ObjectId } = await import("mongodb");
 
@@ -25,5 +26,12 @@ export default class CalendarRepository extends MongoRepository{
 
     async getExampleFour(){
         return("WOW! I went a long way for this.")
+    }
+
+    async createEvent(event){
+        console.log(`event in repo: ${event}`)
+        return this.db
+            .collection(this.collection)
+            .insertOne(event)
     }
 }

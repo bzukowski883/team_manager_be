@@ -4,7 +4,7 @@ import * as Services from "./services/index.js"
 import * as Repositories from "./repositories/index.js"
 import express from "express";
 import http from "http"
-import WSService from "./services/WebSocketService.js"
+import WebSocketService from "./services/WebSocketService.js"
 import mongoose from "mongoose";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -13,11 +13,11 @@ dotenv.config();
 
 const app = express();
 const server = http.createServer(app);
-const wsService = new WSService(server);
+const WSService = new WebSocketService(server);
 
 // Connect to MongoDB
 await mongoose
-  .connect("mongodb://mongo:27017/team_manager")
+  .connect("mongodb://root:password@mongo:27017/team_manager?authSource=admin")
   .then(() => console.log("Connected to MongoDB"))
   .catch((err) => console.error("MongoDB connection error:", err));
 
@@ -36,17 +36,17 @@ const User = mongoose.model(
 const CalendarRepo = new Repositories.CalendarRepository(db)
 
 //services
-const CalendarServ = new Services.CalendarService(CalendarRepo)
+const CalendarServ = new Services.CalendarService(CalendarRepo, WSService)
 
 //Controllers
 const CalendarCont = new Controllers.CalendarController(CalendarServ)
 
-//Routes
-app.use("/calendar", calendarRouter(CalendarCont));
-
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+//Routes
+app.use("/calendar", calendarRouter(CalendarCont));
 
 // Start the server
 const PORT = process.env.PORT || 5000;
