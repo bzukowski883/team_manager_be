@@ -29,3 +29,49 @@ db.schedules.updateOne(
   },
   { upsert: true }
 );
+
+db.tickets.updateOne(
+  { _id: ObjectId("100000000000000000000003") },
+  {
+    $set: {
+      title: "Test Login",
+      description: "Test the login page",
+      category: "To Do",
+      priority: "High",
+      createdBy: userId,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    }
+  },
+  { upsert: true }
+);
+
+db.files.updateOne(
+  { _id: ObjectId("100000000000000000000004") },
+  {
+    $set: {
+      fileName: "notes.txt",
+      fileType: "text/plain",
+      fileSize: 100,
+      uploadedBy: userId,
+      uploadDate: new Date(),
+      storageLocation: "mock/notes.txt"
+    }
+  },
+  { upsert: true }
+);
+
+db.messages.updateOne(
+  { _id: ObjectId("100000000000000000000005") },
+  {
+    $set: {
+      userId,
+      username: "testuser",
+      message: "Hello, team!",
+      createdAt: new Date()
+    }
+  },
+  { upsert: true }
+);
+
+print("Mock data added.");
