@@ -12,5 +12,9 @@ export default function(CalendarController){
 
   router.post("/create", CalendarController.createEvent)
 
+  router.post("/update", CalendarController.updateEvent)
+
+  router.post("/delete", CalendarController.deleteEvent)
+
   return router
 }

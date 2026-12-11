@@ -36,10 +36,37 @@ export default class CalendarController{
 
     createEvent = async (req, res) => {
         try {
-            console.log(`entire req: ${req}`)
+            console.log(`req I use: `, req.body)
+            const event = req.body
+            const confirmation = await this.CalendarService.createEvent(event)
+            res.status(200).json(confirmation)
+        } catch (err) {
+            console.log(err);
+            res.status(500).json({
+                error: err.message
+            });
+        }
+    }
+
+    updateEvent = async (req, res) => {
+        try {
             console.log(`req I use: ${req.body}`)
             const event = req.body
             const confirmation = await this.CalendarService.createEvent(event)
+            res.status(200).json(confirmation)
+        } catch (err) {
+            console.log(err);
+            res.status(500).json({
+                error: err.message
+            });
+        }
+    }
+
+    deleteEvent = async (req, res) => {
+        try {
+            console.log(`req I use: ${req.body}`)
+            const id = req.body
+            const confirmation = await this.CalendarService.createEvent(id)
             res.status(200).json(confirmation)
         } catch (err) {
             console.log(err);

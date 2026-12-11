@@ -19,7 +19,7 @@ export default class WebSocketService {
         //welcome message
         socket.send(JSON.stringify({
             type: "welcome",
-            message: "connected"
+            data: "connected"
         }));
 
         //any time a message is recieved
@@ -49,23 +49,25 @@ export default class WebSocketService {
 
         socket.send(JSON.stringify({    
             type: type,
-            payload: message
+            data: message
         }));
     }
     
     //sends a message to ALL connected clients
     broadcastMessage(type, data) {
+        console.log("I AM SENDIN MESSAGES!")
         this.wss.clients.forEach(socket => {
             socket.send(JSON.stringify({
                 type,
                 data
             }));
+            console.log("I AM SENDIN MESSAGES!")
         });
     }
 
     //switch statment to determine what to do with any incomming messages
     handleMessage(socket, data){
-        let message = JSON.parse(data)
+        let message = JSON.parse(data.toString())
 
         switch (message.type){
 
