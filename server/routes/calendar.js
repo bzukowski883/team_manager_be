@@ -6,9 +6,15 @@ export default function(CalendarController){
   // GET /api/calendar/example
   router.get("/example", CalendarController.getExampleTwo);
 
-  router.get("/events", CalendarController.getEvents);
+  router.get("/", CalendarController.getEvents);
 
-  router.get("/events/:id", CalendarController.getEventById);
+  router.get("/:id", CalendarController.getEventById);
+
+  router.post("/create", CalendarController.createEvent)
+
+  router.post("/update", CalendarController.updateEvent)
+
+  router.post("/delete", CalendarController.deleteEvent)
 
   return router
 }
