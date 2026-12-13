@@ -4,17 +4,7 @@ export default class CalendarService{
         this.WSService = WSService
     }
 
-    async getExampleThree(){
-        console.log(await this.CalendarRepository.getExampleFour())
-        //this is where we do some logic to determine what we are getting (a or b)
-        let item = await this.CalendarRepository.getExampleFour()
-
-        //if item something then change some data
-        return item
-    }
-
     async getEvents(){
-        console.log("WE FOUND EM BOYS!!!")
         return this.CalendarRepository.findAll();
     }
 
@@ -34,7 +24,6 @@ export default class CalendarService{
     async createEvent(event){
         const response = await this.CalendarRepository.create(event)
 
-        console.log("DA RESPONSE: ",response)
         //if the creation is accepted and goes through then the websockets will update all users
         if (response.id){
             this.WSService.broadcastMessage("calendarEventCreated", response)

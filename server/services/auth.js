@@ -3,13 +3,13 @@ import jwt from "jsonwebtoken"
 import bcrypt from "bcrypt"
 
 export default class AuthService{
-    constructor(UserRepo){
-        this.UserRepo = UserRepo
+    constructor(AuthRepo){
+        this.AuthRepo = AuthRepo
         try{
             this.JWT_SECRET = fs.readFileSync('public.pem')
         }
         catch{
-            this.JWT_SECRET = "SUPER SECRET KEY!!!"
+            this.JWT_SECRET = "SUPER SECRET KEY!!!123456787trdsxcvbnjuytrewq234567uhgfcxzbnmkkjhgfcvbcdfrgthjuytrdcserfresxcfcvbnjhuydtys57itg76sw4rutyusgtdjgu6w6"
         }
     }
 
@@ -22,7 +22,7 @@ export default class AuthService{
         return (jwt.sign(
             {sub: userid},
             this.JWT_SECRET,
-            {expiresIn: "15m"}
+            {expiresIn: "15s"}
             )
         )
         
@@ -37,7 +37,7 @@ export default class AuthService{
         return (jwt.sign(
             {sub: userid},
             this.JWT_SECRET,
-            {expiresIn: "30d"}
+            {expiresIn: "1d"}
             )
         )
     }
@@ -49,7 +49,7 @@ export default class AuthService{
      * @returns {object} Map of tokens that will be given back to the frontend ordered {access:, refresh:}
      */
     async login(username, password){
-        const user = await this.UserRepo.getUserByName(username)
+        const user = await this.AuthRepo.getUserByName(username)
 
         if( !user )
             throw new Error("Invalid username or password")
@@ -62,14 +62,38 @@ export default class AuthService{
         const accesstoken = this.assignAccessToken(user.id)
         const refreshtoken = this.assignRefreshToken(user.id)
 
-        await this.UserRepo.saveRefresh(user.id, refreshtoken)
+        await this.AuthRepo.saveRefresh(user.id, refreshtoken)
 
-        return({
+        const credentials ={
+            displayname: user.username,
             accesstoken,
             refreshtoken
-        })
+        }
+        return(credentials)
     }
     
+
+    async signup(username, password){
+        console.log("signup service 1")
+        const user = await this.AuthRepo.getUserByName(username)
+
+        console.log("signup service 2")
+        if( user )
+            throw new Error("That user already exists.")
+
+        const passhash = await bcrypt.hash(password, 10)
+
+        const newAccount = {username, passhash, "refresh": null}
+        
+        const confirmation = await this.AuthRepo.create(newAccount)
+
+        if( !confirmation.id )
+            throw new Error("Something went wrong, try again later.")
+
+        return({
+            confirmation
+        })
+    }
     /**
      * This function is used to refresh the access token and the refresh token
      * @param {object} token this is the hashed token passed in by
@@ -78,18 +102,24 @@ export default class AuthService{
     async refresh(token){
         const payload = jwt.verify(token, this.JWT_SECRET)
 
-        const user = await this.UserRepo.getUserById(payload.sub)
+        console.log("MY TOKEN INSIDE REFRESH: ", token)
+        const user = await this.AuthRepo.getUserById(payload.sub)
 
         if(!user)
             throw new Error("User does not exist")
 
-        if(user.refresh != token)
+        console.log("USER.REFRESH: ", user.refresh)
+        if(user.refresh != token){
+            console.log("UH OH! THATS AN OLD TOKEN!")
+            await this.AuthRepo.saveRefresh(user.id, null)
             throw new Error("This is an old refresh token")
+        }
 
+        console.log("yippeeee")
         const accesstoken = this.assignAccessToken(user.id)
         const refreshtoken = this.assignRefreshToken(user.id)
 
-        this.UserRepo.saveRefresh(user.id, refreshtoken)
+        await this.AuthRepo.saveRefresh(user.id, refreshtoken)
 
 
         return({
@@ -106,7 +136,9 @@ export default class AuthService{
     async authenticate(token){
         let payload = jwt.verify(token, this.JWT_SECRET)
 
-        let user = await this.UserRepo.getUserById(payload.sub)
+        console.log("payload: ", payload)
+
+        let user = await this.AuthRepo.getUserById(payload.sub)
 
         if(!user){
             throw new Error("User does not exist")

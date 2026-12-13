@@ -3,12 +3,7 @@ import { Router } from "express";
 export default function(CalendarController){
   const router = Router()
 
-  // GET /api/calendar/example
-  router.get("/example", CalendarController.getExampleTwo);
-
-  router.get("/", CalendarController.getEvents);
-
-  router.get("/:id", CalendarController.getEventById);
+  router.post("/", CalendarController.getEvents);
 
   router.post("/create", CalendarController.createEvent)
 
