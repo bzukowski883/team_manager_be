@@ -1,4 +1,5 @@
 import calendarRouter from "./routes/calendar.js";
+import authRouter from "./routes/auth.js"
 import * as Controllers from "./controllers/index.js"
 import * as Services from "./services/index.js"
 import * as Repositories from "./repositories/index.js"
@@ -8,6 +9,7 @@ import WebSocketService from "./services/WebSocketService.js"
 import mongoose from "mongoose";
 import cors from "cors";
 import dotenv from "dotenv";
+import { AuthMiddleware } from "./middleware/auth.js";
 
 dotenv.config();
 
@@ -34,18 +36,28 @@ const User = mongoose.model(
 
 //repositories
 const CalendarRepo = new Repositories.CalendarRepository(db)
+const AuthRepo = new Repositories.AuthRepository(db)
 
 //services
 const CalendarServ = new Services.CalendarService(CalendarRepo, WSService)
+const AuthServ = new Services.AuthService(AuthRepo)
 
 //Controllers
 const CalendarCont = new Controllers.CalendarController(CalendarServ)
+const AuthCont = new Controllers.AuthController(AuthServ)
 
 // Middleware
 app.use(cors());
 app.use(express.json());
+const AuthMiddle = new AuthMiddleware(AuthServ)
 
-//Routes
+//Insecure Routes
+app.use("/auth", authRouter(AuthCont))
+
+//security middleware
+app.use(AuthMiddle.authenticate.bind(AuthMiddle))
+
+//Secure Routes
 app.use("/calendar", calendarRouter(CalendarCont));
 
 // Start the server

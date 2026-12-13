@@ -15,14 +15,12 @@ export default class MongoRepository{
     
     async create(item){
         const { id, ...document } = item;
-        console.log(item)
         let result = await this.db
             .collection(this.collection)
             .insertOne(document)
         
         const { _id, ...responseDocument } = document
         if (result.acknowledged == true)
-            console.log(result.insertedId.toString())
             return {
                 id: result.insertedId.toString(),
                 ...responseDocument
@@ -46,17 +44,15 @@ export default class MongoRepository{
     }
     
     async findAll() {
-        let events = await this.db
+        let items = await this.db
             .collection(this.collection)
             .find({})
             .toArray();
     
-        const formattedEvents = events.map(({ _id, ...event }) => ({
+        const formatteditems = items.map(({ _id, ...item }) => ({
             id: _id.toString(),
-            ...event
+            ...item
             }));
-             
-        console.log("formattedEvents: ", formattedEvents)
-        return formattedEvents
+        return formatteditems
     }
 }

@@ -21,7 +21,7 @@ export default class CalendarController{
             const events = await this.CalendarService.getEvents();
             res.status(200).json(events);
         }catch(err){
-            next(err);
+            res.status(500).json({error: err.message});
         }
     };
 
@@ -29,8 +29,8 @@ export default class CalendarController{
         try {
             const event = await this.CalendarService.getEventById(req.params.id);
             res.status(200).json(event);
-        } catch (error) {
-            next(error);
+        } catch (err) {
+            res.status(500).json({error: err.message});
         }
     }
 
