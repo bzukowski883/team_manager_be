@@ -1,4 +1,5 @@
 import calendarRouter from "./routes/calendar.js";
+import messageBrdRouter from "./routes/messageBrd.js"
 import authRouter from "./routes/auth.js"
 import * as Controllers from "./controllers/index.js"
 import * as Services from "./services/index.js"
@@ -37,13 +38,17 @@ const User = mongoose.model(
 //repositories
 const CalendarRepo = new Repositories.CalendarRepository(db)
 const AuthRepo = new Repositories.AuthRepository(db)
+const MessageBrdRepo = new Repositories.MessagesRepository(db)
+const ChannelsRepo = new Repositories.ChannelsRepository(db)
 
 //services
 const CalendarServ = new Services.CalendarService(CalendarRepo, WSService)
+const MessageBrdServ = new Services.MessagesService(MessageBrdRepo, ChannelsRepo, WSService)
 const AuthServ = new Services.AuthService(AuthRepo)
 
 //Controllers
 const CalendarCont = new Controllers.CalendarController(CalendarServ)
+const MessageBrdCont = new Controllers.MessagesController(MessageBrdServ)
 const AuthCont = new Controllers.AuthController(AuthServ)
 
 // Middleware
@@ -59,6 +64,7 @@ app.use(AuthMiddle.authenticate.bind(AuthMiddle))
 
 //Secure Routes
 app.use("/calendar", calendarRouter(CalendarCont));
+app.use("/messages", messageBrdRouter(MessageBrdCont));
 
 // Start the server
 const PORT = process.env.PORT || 5000;
