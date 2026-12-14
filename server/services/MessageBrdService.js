@@ -6,7 +6,6 @@ export default class MessageBrdService{
   }
   
   async getMessages(ChannelID){
-    // return await this.MessageBrdRepository.TestData(ChannelID);
     return await this.MessageBrdRepository.findAllByChannel(ChannelID);
   }
 
@@ -16,6 +15,9 @@ export default class MessageBrdService{
 
   async createMessage(message){
     const response = await this.MessageBrdRepository.create(message);
+
+    console.log(`create new message: responce:------------------------------------------------------------------------------------\n`, 
+      response, `\n-----------------------------------------------------------------------------------------------------------------`);
 
     // if the creation is accepted and goes through then the websockets will update all users
     if (response.id){
