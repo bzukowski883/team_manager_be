@@ -42,8 +42,8 @@ const MessageBrdRepo = new Repositories.MessagesRepository(db)
 const ChannelsRepo = new Repositories.ChannelsRepository(db)
 
 //services
-const CalendarServ = new Services.CalendarService(CalendarRepo, WSService)
 const MessageBrdServ = new Services.MessagesService(MessageBrdRepo, ChannelsRepo, WSService)
+const CalendarServ = new Services.CalendarService(CalendarRepo, MessageBrdServ, WSService)
 const AuthServ = new Services.AuthService(AuthRepo)
 
 //Controllers

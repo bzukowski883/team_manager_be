@@ -52,7 +52,7 @@ export default class CalendarController{
         try {
             console.log(`req I use: ${req.body}`)
             const event = req.body
-            const confirmation = await this.CalendarService.createEvent(event)
+            const confirmation = await this.CalendarService.updateEvent(event)
             res.status(200).json(confirmation)
         } catch (err) {
             console.log(err);
@@ -66,7 +66,7 @@ export default class CalendarController{
         try {
             console.log(`req I use: ${req.body}`)
             const id = req.body
-            const confirmation = await this.CalendarService.createEvent(id)
+            const confirmation = await this.CalendarService.deleteEvent(id)
             res.status(200).json(confirmation)
         } catch (err) {
             console.log(err);

@@ -7,6 +7,18 @@ export default class MongoRepository{
         this.collection = collection
     }
 
+    async findById(id){
+        const item = await this.db.collection(this.collection).findOne({_id: new ObjectId(id)})
+
+        if(!item){
+            return null
+        }
+        
+        const { _id, ...document } = item
+
+        return { id:_id.toString(), ...document }
+    }
+
     async deleteById(id) {
     return await this.db
         .collection(this.collection)
@@ -33,16 +45,17 @@ export default class MongoRepository{
 
         await this.db
             .collection(this.collection)
-            .replaceOne(
+            .updateOne(
                 { _id: new ObjectId(id) },
-                document
+                {
+                    $set: document
+                }
             );
 
-        return {
-            ...item
-        };
+        return await this.findById(id);
     }
     
+
     async findAll() {
         let items = await this.db
             .collection(this.collection)

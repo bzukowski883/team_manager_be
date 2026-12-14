@@ -1,6 +1,7 @@
 export default class CalendarService{
-    constructor(CalendarRepository, WSService){
+    constructor(CalendarRepository, MessageBrdService, WSService){
         this.CalendarRepository = CalendarRepository
+        this.MessageBrdService = MessageBrdService
         this.WSService = WSService
     }
 
@@ -22,7 +23,18 @@ export default class CalendarService{
     }
 
     async createEvent(event){
+        // Create a Date object from the ISO string
+        const date = new Date(event.startDate);
+
+        // Format as "December 16th, 2026"
+        const formatted = date.toLocaleString("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+        });
+
         const response = await this.CalendarRepository.create(event)
+        const response2 = await this.MessageBrdService.createMessage({user: "ALERTS", channelID: "0001", date: new Date().toISOString(), message:`A new Event "${event.title}" was created by ${event.displayName} taking place on ${formatted} at ${event.startTime} and ending at ${event.endTime}`})
 
         //if the creation is accepted and goes through then the websockets will update all users
         if (response.id){
@@ -36,7 +48,7 @@ export default class CalendarService{
         const response = await this.CalendarRepository.updateById(event)
 
         //if the creation is accepted and goes through then the websockets will update all users
-        if (response.acknowledged){
+        if (response){
             this.WSService.broadcastMessage("calendarEventUpdated", event)
         }
 

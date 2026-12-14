@@ -22,7 +22,7 @@ export default class AuthService{
         return (jwt.sign(
             {sub: userid},
             this.JWT_SECRET,
-            {expiresIn: "15s"}
+            {expiresIn: "30s"}
             )
         )
         
@@ -74,10 +74,8 @@ export default class AuthService{
     
 
     async signup(username, password){
-        console.log("signup service 1")
         const user = await this.AuthRepo.getUserByName(username)
 
-        console.log("signup service 2")
         if( user )
             throw new Error("That user already exists.")
 
@@ -102,20 +100,16 @@ export default class AuthService{
     async refresh(token){
         const payload = jwt.verify(token, this.JWT_SECRET)
 
-        console.log("MY TOKEN INSIDE REFRESH: ", token)
         const user = await this.AuthRepo.getUserById(payload.sub)
 
         if(!user)
             throw new Error("User does not exist")
 
-        console.log("USER.REFRESH: ", user.refresh)
         if(user.refresh != token){
-            console.log("UH OH! THATS AN OLD TOKEN!")
             await this.AuthRepo.saveRefresh(user.id, null)
             throw new Error("This is an old refresh token")
         }
 
-        console.log("yippeeee")
         const accesstoken = this.assignAccessToken(user.id)
         const refreshtoken = this.assignRefreshToken(user.id)
 
@@ -135,8 +129,6 @@ export default class AuthService{
      */
     async authenticate(token){
         let payload = jwt.verify(token, this.JWT_SECRET)
-
-        console.log("payload: ", payload)
 
         let user = await this.AuthRepo.getUserById(payload.sub)
 
