@@ -6,7 +6,7 @@ export default class MessageBrdService{
   }
   
   async getMessages(ChannelID){
-    return await this.MessageBrdRepository.TestData(ChannelID);
+    // return await this.MessageBrdRepository.TestData(ChannelID);
     return await this.MessageBrdRepository.findAllByChannel(ChannelID);
   }
 
