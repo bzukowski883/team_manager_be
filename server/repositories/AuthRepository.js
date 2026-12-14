@@ -10,7 +10,7 @@ export default class CalendarRepository extends MongoRepository{
         const user = await this.db
             .collection(this.collection)
             .findOne({"username": username})
-        
+        if (!user) return null
         const {_id, ...identity} = user
 
         return({ id: _id, ...identity})
