@@ -13,4 +13,26 @@ export default class MessageBrdService{
   async getChannels(){
     return this.ChannelsRepository.DemoData();
   }
+
+  async createMessage(message){
+    const response = await this.MessageBrdRepository.create(message);
+
+    // if the creation is accepted and goes through then the websockets will update all users
+    if (response.id){
+      this.WSService.broadcastMessage("messageCreated", response);
+    }
+    
+    return response
+  }
+
+  async deleteMessage(id) {
+    const response = await this.MessageBrdRepository.deleteById(id)
+
+    //if the deletion is accepted and goes through then the websockets will update all users
+    if (response.acknowledged){
+      this.WSService.broadcastMessage("messageDeleted", id)  
+    }
+
+    return response  
+  }
 }

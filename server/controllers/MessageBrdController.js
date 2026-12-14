@@ -30,4 +30,32 @@ export default class MessageBrdController{
       next(err);
     }
   };
+
+  createMessage = async (req, res) => {
+    try {
+      console.log(`GARY: req I use: ${req.body}`);
+      const message = req.body;
+      const confirmation = await this.MessageBrdService.createMessage(message);
+      res.status(200).json(confirmation);
+    } catch (err) {
+      console.log(err);
+      res.status(500).json({
+        error: err.message
+      });
+    }
+  }
+
+  deleteMessage = async (req, res) => {
+    try {
+      console.log(`GARY: req I use: ${req.body}`);
+      const id = req.body;
+      const confirmation = await this.MessageBrdService.deleteMessage(id);
+      res.status(200).json(confirmation);
+    } catch(err) {
+      console.log(err);
+      res.status(500).json({
+        error: err.message
+      });
+    }
+  }
 }
